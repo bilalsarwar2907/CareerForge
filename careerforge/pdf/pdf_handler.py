@@ -26,7 +26,7 @@ def analyze_cv_pdf(filepath: str) -> dict:
 
     response = client.messages.create(
         model=SONNET_MODEL,
-        max_tokens=4096,
+        max_tokens=8000,
         output_config={"format": {"type": "json_schema", "schema": CV_SCHEMA}},
         messages=[{
             "role": "user",
