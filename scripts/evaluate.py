@@ -3,12 +3,13 @@ import csv
 from datetime import datetime
 from careerforge.llm.client import call_claude_json
 from careerforge.config import DATA_DIR
-from careerforge.llm.prompts import MATCH_PROMPT_V1, MATCH_PROMPT_V2, MATCH_PROMPT_V3
+from careerforge.llm.prompts import MATCH_PROMPT_V1, MATCH_PROMPT_V2, MATCH_PROMPT_V3, MATCH_PROMPT_V4
 
 PROMPTS = {
     "v1_zeroshot": MATCH_PROMPT_V1,
     "v2_fewshot": MATCH_PROMPT_V2,
     "v3_xml": MATCH_PROMPT_V3,
+    "v4_rubric": MATCH_PROMPT_V4,
 }
 
 

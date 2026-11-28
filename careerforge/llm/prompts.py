@@ -54,6 +54,25 @@ MATCH_PROMPT_V3 = """
 <format>{{"score": integer, "strengths": [strings], "gaps": [strings]}}</format>
 """
 
+# Version D — Rubric (checklist → computed score)
+MATCH_PROMPT_V4 = """
+<task>Score how well a CV fits a job description, using a fixed rubric.</task>
+<rules>
+1. List the job's requirements (max 10), in the order they appear in the job description. Mark each as "must" or "nice".
+2. For each requirement, check the CV: "met" (clearly shown), "partial" (related or basic), or "missing".
+3. Points: met = 1, partial = 0.5, missing = 0. Weight: must = 2, nice = 1.
+4. score = round(100 * earned points / maximum points). Do the arithmetic exactly.
+5. Seniority: judge only experience in the job's field. Years in other fields (for example business or management) do not make the candidate senior or overqualified.
+6. Use only facts written in the CV. Do not guess.
+</rules>
+<input>
+<cv>{cv_text}</cv>
+<job>{job_text}</job>
+</input>
+Return JSON only:
+{{"requirements": [{{"requirement": "", "type": "must|nice", "status": "met|partial|missing"}}], "score": integer, "strengths": [strings], "gaps": [strings]}}
+"""
+
 JOB_INFO_PROMPT = """
 Extract the company name and job title from this job description. Return JSON only.
 Job: {job_text}
@@ -97,6 +116,7 @@ PROMPT_REGISTRY = {
     "match_v1": MATCH_PROMPT_V1,
     "match_v2": MATCH_PROMPT_V2,
     "match_v3": MATCH_PROMPT_V3,
+    "match_v4": MATCH_PROMPT_V4,
     "job_info": JOB_INFO_PROMPT,
 }
 MATCH_PROMPT_FINAL = MATCH_PROMPT_V1  # Winner: 90% accuracy on 20 test cases
