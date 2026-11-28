@@ -119,4 +119,4 @@ PROMPT_REGISTRY = {
     "match_v4": MATCH_PROMPT_V4,
     "job_info": JOB_INFO_PROMPT,
 }
-MATCH_PROMPT_FINAL = MATCH_PROMPT_V1  # Winner: 90% accuracy on 20 test cases
+MATCH_PROMPT_FINAL = MATCH_PROMPT_V4  # Rubric: stable score (71/71/71); V1 had 90% eval accuracy, V4 not yet evaluated
