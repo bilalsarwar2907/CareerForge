@@ -11,6 +11,10 @@ Analyze this CV and return a JSON object with exactly this structure:
   "recommendations": ["recommendation1", "recommendation2"]
 }}
 
+Rules:
+- Judge the candidate's level only by experience in software/IT roles. Years in other fields are background, not seniority.
+- Recommendations must fit that level (for example student or junior IT roles if IT experience is short).
+
 CV:
 {cv_text}
 """
@@ -62,7 +66,7 @@ MATCH_PROMPT_V4 = """
 2. For each requirement, check the CV: "met" (clearly shown), "partial" (related or basic), or "missing".
 3. Points: met = 1, partial = 0.5, missing = 0. Weight: must = 2, nice = 1.
 4. score = round(100 * earned points / maximum points). Do the arithmetic exactly.
-5. Seniority: judge only experience in the job's field. Years in other fields (for example business or management) do not make the candidate senior or overqualified.
+5. Seniority: judge only experience in the job's field. Years in other fields (for example business or management) are background, not seniority. Never list overqualification, age or total years of experience as a gap.
 6. Use only facts written in the CV. Do not guess.
 </rules>
 <input>
