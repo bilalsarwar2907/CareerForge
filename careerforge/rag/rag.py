@@ -175,7 +175,7 @@ def hybrid_search(query: str, n: int = 4) -> list:
 
 
 def answer_with_rag(question: str) -> str:
-    from careerforge.llm.client import client  # lazy import — avoids hang with SentenceTransformer + PyTorch
+    from careerforge.llm.client import call_claude  # lazy import — avoids hang with SentenceTransformer + PyTorch
     chunks = hybrid_search(question, n=RETRIEVAL_TOP_K)
     context = "\n\n".join([
         f"[Source: {c['source']}, chunk {c['chunk']}, method: {c['method']}]\n{c['text']}"
@@ -184,11 +184,6 @@ def answer_with_rag(question: str) -> str:
 
     prompt = RAG_ANSWER_PROMPT.format(context=context, question=question)
 
-    response = client.messages.create(
-        model="claude-haiku-4-5-20251001",
-        max_tokens=1024,
-        messages=[{"role": "user", "content": prompt}]
-    )
-    return response.content[0].text
+    return call_claude(prompt, max_tokens=1024)
 # Load persisted index on import
 load_index()
