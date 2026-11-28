@@ -4,6 +4,21 @@ from careerforge.llm.client import client, extract_json
 from careerforge.llm.prompts import CV_EXTRACT_PROMPT
 
 
+# Fixed JSON layout for the CV reply (structured outputs)
+CV_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "name": {"type": "string"},
+        "skills": {"type": "array", "items": {"type": "string"}},
+        "experience_years": {"type": "integer"},
+        "education": {"type": "array", "items": {"type": "string"}},
+        "languages": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["name", "skills", "experience_years", "education", "languages"],
+    "additionalProperties": False,
+}
+
+
 def analyze_cv_pdf(filepath: str) -> dict:
     """Send a PDF CV directly to Claude and extract structured data."""
     with open(filepath, "rb") as f:
@@ -11,7 +26,8 @@ def analyze_cv_pdf(filepath: str) -> dict:
 
     response = client.messages.create(
         model=SONNET_MODEL,
-        max_tokens=1024,
+        max_tokens=4096,
+        output_config={"format": {"type": "json_schema", "schema": CV_SCHEMA}},
         messages=[{
             "role": "user",
             "content": [

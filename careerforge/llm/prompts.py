@@ -67,8 +67,16 @@ CV_EXTRACT_PROMPT = """Extract from this CV and return JSON only:
   "skills": ["skill1", "skill2"],
   "experience_years": integer,
   "education": ["degree1"],
-  "languages": ["lang1"]
-}"""
+   "languages": ["lang1"]
+}
+
+Rules:
+- skills: list every technical skill, tool and method named in the CV, once each,
+  spelled exactly as in the CV. Do not merge, split, translate or rename them.
+  Keep the order in which they appear in the CV.
+- experience_years: if the CV states a number of years of experience in words
+  (for example "more than 25 years"), use exactly that number. Only calculate
+  from dates if no number is stated."""
 
 COVER_LETTER_PROMPT = """Write a professional cover letter (3 paragraphs).
 Candidate: {cv_json}
