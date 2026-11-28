@@ -28,11 +28,18 @@ class RAGService:
 
     def __init__(self, index_dir=RAG_INDEX_DIR):
         self.index_dir = index_dir
-        self.embedder = SentenceTransformer(EMBED_MODEL)  # loads immediately (lazy = B5c)
+        self._embedder = None  # loaded on first use (lazy)
         self.vector_store = []  # list of {"text", "embedding", "source", "chunk"}
         self.bm25_corpus = []
         self.bm25_metadata = []
         self.bm25_index = None
+        
+    @property
+    def embedder(self):
+        """Load the embedding model only the first time it is needed."""
+        if self._embedder is None:
+            self._embedder = SentenceTransformer(EMBED_MODEL)
+        return self._embedder
 
     def save_index(self):
         """Persist vector store and BM25 corpus to disk."""
