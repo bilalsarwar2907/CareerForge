@@ -42,9 +42,9 @@ def app_url():
 
 def test_title_and_tabs(app_url, page: Page):
     page.goto(app_url)
-    expect(page.get_by_role("heading", name="CareerForge")).to_be_visible(timeout=60_000)
+    expect(page.get_by_role("heading", name="CareerForge")).to_be_visible(timeout=120_000)  # first visit = cold start (heavy imports)
     for name in TABS:
-        expect(page.get_by_role("heading", name="CareerForge")).to_be_visible(timeout=120_000)  # first visit = cold start (heavy imports)
+        expect(page.get_by_role("tab", name=name)).to_be_visible()
 
 
 def test_job_match_tab_opens(app_url, page: Page):
