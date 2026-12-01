@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    permissions:
+      contents: read   # needed to check out the code
+      checks: write    # lets the report action show results
+
     env:
       # Tests mock every Claude call. The client only needs *a* key to start.
       ANTHROPIC_API_KEY: dummy-key-for-ci
@@ -50,3 +54,12 @@ jobs:
         with:
           name: test-report
           path: report.xml
+
+      
+      - name: Show test results on the run page
+        if: always()
+        uses: mikepenz/action-junit-report@v6
+        with:
+          report_paths: report.xml
+          detailed_summary: true
+          include_passed: true    
