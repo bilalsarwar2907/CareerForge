@@ -34,8 +34,9 @@ You can use it in three ways:
 | API | FastAPI + JWT login |
 | Claude Desktop | FastMCP |
 | Tests | pytest, 36 tests (Claude calls are faked, so tests cost nothing) |
+| Browser test | Playwright (2 tests, run on purpose) |
 | Run anywhere | Docker |
-| Auto tests on GitHub | GitHub Actions |
+| Auto tests on GitHub | GitHub Actions + JUnit test report |
 
 ---
 
@@ -56,6 +57,7 @@ careerforge/
 └── ui/              Streamlit app
 scripts/evaluate.py  tests different prompts
 tests/               pytest tests
+e2e/                 Playwright browser test
 ```
 
 **CareerService** is one class that does Job Match and CV Analysis.
@@ -86,6 +88,8 @@ ADZUNA_APP_KEY=your_app_key
 JWT_SECRET_KEY=generate_your_own
 ```
 
+Never commit your real `.env` (it is in `.gitignore`).
+
 Make a `JWT_SECRET_KEY` with:
 `python -c "import secrets; print(secrets.token_urlsafe(32))"`
 The API will not start without it.
@@ -105,10 +109,32 @@ Run the tests:
 python -m pytest -q
 ```
 
-Run with Docker:
+Run the browser test (needs Playwright once):
+```bash
+pip install pytest-playwright
+python -m playwright install chromium
+python -m pytest e2e/ui_check.py
+```
+
+Run with Docker (it needs the same `.env` file):
 ```bash
 docker compose up --build
 ```
+
+---
+
+## How I test it
+
+| Test type | What it checks | Example |
+|---|---|---|
+| API tests | the API says yes **and** says no when it should | login OK = 200, wrong password = 401, no token = 401 |
+| Mocked integrations | outside APIs are faked, so tests need no network | Adzuna job search, every Claude call |
+| Browser test (Playwright) | the real web page in a real browser | title shows, all 5 tabs show, Job Match tab opens |
+| CI on every push | all pytest tests run in GitHub Actions | results shown as a table on the run page |
+
+- **Test report:** each run writes a JUnit XML report (`report.xml`). GitHub shows it as a table and keeps the file as an artifact. JUnit XML is the standard format that tools like Azure DevOps can read.
+- **Browser test:** it starts the app itself, opens Chromium and finds elements by their role (heading, tab), the way a user sees them. The file name does not start with `test_`, so normal runs and CI skip it.
+- **Lesson:** the only fix the browser test needed was a longer wait for the app's first (cold) start.
 
 ---
 
@@ -127,14 +153,14 @@ docker compose up --build
 | V2 Few-shot | 100% | 100% | 80% |
 | V3 XML | 100% | 100% | 85% |
 
+- **Now the app uses V4, a rubric.** Claude lists the job's requirements, marks each one met / partial / missing, and the score is counted from that. The same CV and job gave the same score 3 times in a row (71/71/71). V4 is not yet run on the 20 examples.
+- **Fair seniority:** only experience in the job's own field counts as seniority. Age, total years or "overqualified" are never listed as a gap.
+
 ---
 
 ## Still to do
 
-- Fix: the API's CV Analysis does not return the summary and tips yet.
-- Split `tools.py` into smaller parts.
-- Make all Claude calls go through one file (`llm/client.py`).
-- Make the match score more strict.
+- Run the 20-example test on the V4 rubric prompt.
 - Pin all package versions.
 
 ---
