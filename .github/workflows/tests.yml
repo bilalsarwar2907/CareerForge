@@ -42,4 +42,11 @@ jobs:
         run: mkdir -p logs data
 
       - name: Run tests
-        run: python -m pytest -q
+        run: python -m pytest -q --junitxml=report.xml
+
+      - name: Save test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: report.xml
