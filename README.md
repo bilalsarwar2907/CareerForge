@@ -34,7 +34,7 @@ You can use it in three ways:
 | API | FastAPI + JWT login |
 | Claude Desktop | FastMCP |
 | Tests | pytest, 44 tests (Claude calls are faked, so tests cost nothing) |
-| Browser test | Playwright (2 tests, run on purpose) |
+| Browser test | Playwright + Gherkin (2 tests, run in CI) |
 | Run anywhere | Docker |
 | Auto tests on GitHub | GitHub Actions + JUnit test report |
 
@@ -56,8 +56,7 @@ careerforge/
 ├── mcp/             MCP server for Claude Desktop
 └── ui/              Streamlit app
 scripts/evaluate.py  tests different prompts
-tests/               pytest tests
-e2e/                 Playwright browser test
+tests/               pytest tests: unit, api, integration, bdd, ui
 ```
 
 **CareerService** is one class that does Job Match and CV Analysis.
@@ -109,11 +108,11 @@ Run the tests:
 python -m pytest -q
 ```
 
-Run the browser test (needs Playwright once):
+Run only the browser tests (needs Chromium once):
 ```bash
-pip install pytest-playwright
+pip install -r requirements-dev.txt
 python -m playwright install chromium
-python -m pytest e2e/ui_check.py
+python -m pytest tests/ui
 ```
 
 Run with Docker (it needs the same `.env` file):
@@ -128,12 +127,13 @@ docker compose up --build
 | Test type | What it checks | Example |
 |---|---|---|
 | API tests | the API says yes **and** says no when it should | login OK = 200, wrong password = 401, no token = 401 |
-| Mocked integrations | outside APIs are faked, so tests need no network | Adzuna job search, every Claude call |
+| Mocked integrations | outside APIs are faked, so tests cost nothing | every Claude call, Adzuna job search (one API test still calls the real Remotive site, see TESTING.md) |
+| BDD (Gherkin) | user stories written as scenarios | a user sees only their own applications |
 | Browser test (Playwright) | the real web page in a real browser | title shows, all 5 tabs show, Job Match tab opens |
 | CI on every push | all pytest tests run in GitHub Actions | results shown as a table on the run page |
 
-- **Test report:** each run writes a JUnit XML report (`report.xml`). GitHub shows it as a table and keeps the file as an artifact. JUnit XML is the standard format that tools like Azure DevOps can read.
-- **Browser test:** it starts the app itself, opens Chromium and finds elements by their role (heading, tab), the way a user sees them. The file name does not start with `test_`, so normal runs and CI skip it.
+- **Test report:** each test group writes a JUnit XML report. GitHub shows it as a table and keeps the file as an artifact. JUnit XML is the standard format that tools like Azure DevOps can read.
+- **Browser test:** it starts the app itself, opens Chromium and finds elements by their role (heading, tab), the way a user sees them. It runs in CI on every push; if it fails, a screenshot and a trace are saved.
 - **Lesson:** the only fix the browser test needed was a longer wait for the app's first (cold) start.
 
 ---
