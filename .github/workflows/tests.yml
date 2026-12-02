@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt -r requirements-dev.txt
 
+      - name: Install Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+
       - name: Cache Hugging Face embedding model
         uses: actions/cache@v4
         with:
@@ -58,7 +61,11 @@ jobs:
 
       - name: Run BDD tests
         if: ${{ !cancelled() }}
-        run: python -m pytest tests/bdd -q --junitxml=report-bdd.xml -o junit_suite_name="BDD tests"  
+        run: python -m pytest tests/bdd -q --junitxml=report-bdd.xml -o junit_suite_name="BDD tests"
+
+      - name: Run UI tests (Playwright)
+        if: ${{ !cancelled() }}
+        run: python -m pytest tests/ui -q --junitxml=report-ui.xml -o junit_suite_name="UI tests" --tracing retain-on-failure --screenshot only-on-failure --output test-results
 
       - name: Save test reports
         if: always()
@@ -66,6 +73,14 @@ jobs:
         with:
           name: test-report
           path: report-*.xml
+
+      - name: Save Playwright screenshots and traces (only when a UI test fails)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          if-no-files-found: ignore
 
       - name: Show unit test results
         if: always()
@@ -100,5 +115,14 @@ jobs:
         with:
           check_name: BDD tests
           report_paths: report-bdd.xml
+          detailed_summary: true
+          include_passed: true
+
+      - name: Show UI test results
+        if: always()
+        uses: mikepenz/action-junit-report@v6
+        with:
+          check_name: UI tests
+          report_paths: report-ui.xml
           detailed_summary: true
           include_passed: true

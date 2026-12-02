@@ -7,6 +7,7 @@ data/career.db
 logs/
 data/rag_index/
 report*.xml
+test-results/
 
 # Generated output (written by workflow.py / evaluate.py)
 data/latest_report.json
