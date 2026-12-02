@@ -38,20 +38,19 @@ def search_jobs(keywords: str, location: str = "copenhagen", results: int = 5):
 
 
 @router.post("/applications", response_model=dict)
-def create_application(req: ApplicationCreate):
+def create_application(req: ApplicationCreate, current_user: str = Depends(get_current_user)):
     try:
-        return save_application(req.company, req.role, req.status)
+        return save_application(req.company, req.role, req.status, owner=current_user)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/applications", response_model=list[ApplicationRecord])
-def get_applications(current_user: str = Depends(get_current_user)):   
+def get_applications(current_user: str = Depends(get_current_user)):
     try:
-        return list_applications()
+        return list_applications(owner=current_user)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
 
 @router.post("/rag/ask", response_model=RAGResponse)
 def rag_ask(req: RAGRequest):
