@@ -1,11 +1,15 @@
 Feature: Applications are private
   Each user sees only their own job applications.
 
-  Scenario: A user sees only their own applications
+  Scenario: A user does not see other users' applications
     Given user "anna" has saved an application to "Netcompany"
-    And user "bo" is logged in
-    When bo asks for his applications
-    Then he does not see "Netcompany"
+    When "bo" asks for their applications
+    Then they do not see "Netcompany"
+
+  Scenario: A user sees their own applications
+    Given user "anna" has saved an application to "Netcompany"
+    When "anna" asks for their applications
+    Then they see "Netcompany"
 
   Scenario: No token, no data
     Given no user is logged in

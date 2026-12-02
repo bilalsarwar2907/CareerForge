@@ -11,9 +11,9 @@ Python: 3.11 in CI (3.12 on my PC). `pytest` is in `requirements.txt`; test-only
 | Unit tests | `tests/unit/` | 19 | small pieces: JSON from Claude's reply, text chunking, saving/listing applications, prompt scoring | fast, stable, catch mistakes early |
 | API tests | `tests/api/` | 16 | login, register, wrong password = 401, no token = 401 on every protected route | security: high risk if it breaks |
 | Integration test | `tests/integration/` | 1 | the whole 6-step workflow, with Claude faked | checks the parts work together |
-| BDD tests | `tests/bdd/` | 2 | Gherkin scenarios: a user sees only their own applications; no token = no data | private data: high risk. Found bug 22 (red, then fixed) |
+| BDD tests | `tests/bdd/` | 3 | Gherkin scenarios: a user does not see other users' applications; a user sees their own; no token = no data | private data: high risk. Found bug 22 (red, then fixed) |
 
-**Total in CI: 38 tests** (19 + 16 + 1 + 2).
+**Total in CI: 39 tests** (19 + 16 + 1 + 3).
 
 Claude calls are faked in all tests, so tests cost nothing and give the same result every time.
 
@@ -21,7 +21,7 @@ Claude calls are faked in all tests, so tests cost nothing and give the same res
 
 `e2e/ui_check.py` (Playwright) opens the real Streamlit app in Chromium: title shows, all 5 tabs show, Job Match tab opens. Not in CI yet. Run by hand before every release.
 
-Total including browser test: 40 tests (38 in CI + 2 browser).
+Total including browser test: 41 tests (39 in CI + 2 browser).
 
 ## Manual and exploratory tests
 
@@ -45,13 +45,15 @@ All CI groups green = OK to release. Any group red = stop and fix first.
 
 - The browser test is not in CI yet.
 - `test_search_jobs` (API tests) calls the real Remotive job site, so it needs network and can fail if that site is down. Fix planned: fake the Remotive response like Claude calls are faked, so CI never depends on an outside site. Until then, a CI failure only in this test is treated as a network issue, not a code bug. Live search is checked by hand instead (see Manual tests).
+- The MCP tool `list_applications_tool` (Claude Desktop) still lists every user's applications. OK for local, single-user use; only the API filters by user.
+- Applications saved from Streamlit, MCP or the workflow get no owner, so the API does not show them to anyone.
 - No load or performance tests.
 - CI runs on GitHub Actions. The JUnit XML reports use the same format Azure DevOps reads, but Azure DevOps itself is not set up.
 
 ## How to run
 
 ```bash
-python -m pytest -q                 # all tests in CI (38 tests)
+python -m pytest -q                 # all tests in CI (39 tests)
 python -m pytest tests/bdd -v       # one group, with names
 python -m pytest e2e/ui_check.py    # browser test (needs Playwright once)
 ```

@@ -25,19 +25,14 @@ def saved_application(name, company):
     )
 
 
-@given(parsers.parse('user "{name}" is logged in'), target_fixture="headers")
-def logged_in(name):
-    return login(name)
-
-
 @given("no user is logged in", target_fixture="headers")
 def no_user():
     return {}
 
 
-@when("bo asks for his applications", target_fixture="response")
-def bo_asks(headers):
-    return client.get("/applications", headers=headers)
+@when(parsers.parse('"{user}" asks for their applications'), target_fixture="response")
+def user_asks(user):
+    return client.get("/applications", headers=login(user))
 
 
 @when("someone asks for applications", target_fixture="response")
@@ -45,11 +40,18 @@ def someone_asks(headers):
     return client.get("/applications", headers=headers)
 
 
-@then(parsers.parse('he does not see "{company}"'))
+@then(parsers.parse('they do not see "{company}"'))
 def does_not_see(response, company):
     assert response.status_code == 200
     companies = [a["company"] for a in response.json()]
     assert company not in companies
+
+
+@then(parsers.parse('they see "{company}"'))
+def does_see(response, company):
+    assert response.status_code == 200
+    companies = [a["company"] for a in response.json()]
+    assert company in companies
 
 
 @then("the answer is 401")
