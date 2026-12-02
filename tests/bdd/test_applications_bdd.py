@@ -1,0 +1,57 @@
+"""BDD tests: applications are private. Scenarios are in applications.feature."""
+from fastapi.testclient import TestClient
+from pytest_bdd import scenarios, given, when, then, parsers
+
+from careerforge.api.main import app
+
+scenarios("applications.feature")
+
+client = TestClient(app)
+
+
+def login(username):
+    """Register the user (if new), log in, and return the auth header."""
+    client.post("/auth/register", json={"username": username, "password": "pass12345"})
+    response = client.post("/auth/login", json={"username": username, "password": "pass12345"})
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@given(parsers.parse('user "{name}" has saved an application to "{company}"'))
+def saved_application(name, company):
+    client.post(
+        "/applications",
+        json={"company": company, "role": "Tester", "status": "applied"},
+        headers=login(name),
+    )
+
+
+@given(parsers.parse('user "{name}" is logged in'), target_fixture="headers")
+def logged_in(name):
+    return login(name)
+
+
+@given("no user is logged in", target_fixture="headers")
+def no_user():
+    return {}
+
+
+@when("bo asks for his applications", target_fixture="response")
+def bo_asks(headers):
+    return client.get("/applications", headers=headers)
+
+
+@when("someone asks for applications", target_fixture="response")
+def someone_asks(headers):
+    return client.get("/applications", headers=headers)
+
+
+@then(parsers.parse('he does not see "{company}"'))
+def does_not_see(response, company):
+    assert response.status_code == 200
+    companies = [a["company"] for a in response.json()]
+    assert company not in companies
+
+
+@then("the answer is 401")
+def answer_is_401(response):
+    assert response.status_code == 401

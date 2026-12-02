@@ -34,7 +34,7 @@ jobs:
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Cache Hugging Face embedding model
         uses: actions/cache@v4
@@ -55,6 +55,10 @@ jobs:
       - name: Run integration tests
         if: ${{ !cancelled() }}
         run: python -m pytest tests/integration -q --junitxml=report-integration.xml -o junit_suite_name="Integration tests"
+
+      - name: Run BDD tests
+        if: ${{ !cancelled() }}
+        run: python -m pytest tests/bdd -q --junitxml=report-bdd.xml -o junit_suite_name="BDD tests"  
 
       - name: Save test reports
         if: always()
@@ -87,5 +91,14 @@ jobs:
         with:
           check_name: Integration tests
           report_paths: report-integration.xml
+          detailed_summary: true
+          include_passed: true
+
+      - name: Show BDD test results
+        if: always()
+        uses: mikepenz/action-junit-report@v6
+        with:
+          check_name: BDD tests
+          report_paths: report-bdd.xml
           detailed_summary: true
           include_passed: true
