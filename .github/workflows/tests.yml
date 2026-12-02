@@ -45,21 +45,47 @@ jobs:
       - name: Create folders that are gitignored but needed at runtime
         run: mkdir -p logs data
 
-      - name: Run tests
-        run: python -m pytest -q --junitxml=report.xml
+      - name: Run unit tests
+        run: python -m pytest tests/unit -q --junitxml=report-unit.xml -o junit_suite_name="Unit tests"
 
-      - name: Save test report
+      - name: Run API tests
+        if: ${{ !cancelled() }}
+        run: python -m pytest tests/api -q --junitxml=report-api.xml -o junit_suite_name="API tests"
+
+      - name: Run integration tests
+        if: ${{ !cancelled() }}
+        run: python -m pytest tests/integration -q --junitxml=report-integration.xml -o junit_suite_name="Integration tests"
+
+      - name: Save test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-report
-          path: report.xml
+          path: report-*.xml
 
-      
-      - name: Show test results on the run page
+      - name: Show unit test results
         if: always()
         uses: mikepenz/action-junit-report@v6
         with:
-          report_paths: report.xml
+          check_name: Unit tests
+          report_paths: report-unit.xml
           detailed_summary: true
-          include_passed: true    
+          include_passed: true
+
+      - name: Show API test results
+        if: always()
+        uses: mikepenz/action-junit-report@v6
+        with:
+          check_name: API tests
+          report_paths: report-api.xml
+          detailed_summary: true
+          include_passed: true
+
+      - name: Show integration test results
+        if: always()
+        uses: mikepenz/action-junit-report@v6
+        with:
+          check_name: Integration tests
+          report_paths: report-integration.xml
+          detailed_summary: true
+          include_passed: true
