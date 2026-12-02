@@ -11,9 +11,9 @@ Python: 3.11 in CI (3.12 on my PC). `pytest` is in `requirements.txt`; test-only
 | Unit tests | `tests/unit/` | 19 | small pieces: JSON from Claude's reply, text chunking, saving/listing applications, prompt scoring | fast, stable, catch mistakes early |
 | API tests | `tests/api/` | 16 | login, register, wrong password = 401, no token = 401 on every protected route | security: high risk if it breaks |
 | Integration test | `tests/integration/` | 1 | the whole 6-step workflow, with Claude faked | checks the parts work together |
-| BDD tests | `tests/bdd/` | 3 | Gherkin scenarios: a user does not see other users' applications; a user sees their own; no token = no data | private data: high risk. Found bug 22 (red, then fixed) |
+| BDD tests | `tests/bdd/` | 6 | Gherkin scenarios: a user does not see other users' applications; a user sees their own; no token = no data; saving without login = 401; a new user gets an empty list; the saved count only counts your own | private data: high risk. Found bug 22 (red, then fixed) |
 
-**Total in CI: 39 tests** (19 + 16 + 1 + 3).
+**Total in CI: 42 tests** (19 + 16 + 1 + 6).
 
 Claude calls are faked in all tests, so tests cost nothing and give the same result every time.
 
@@ -21,7 +21,7 @@ Claude calls are faked in all tests, so tests cost nothing and give the same res
 
 `e2e/ui_check.py` (Playwright) opens the real Streamlit app in Chromium: title shows, all 5 tabs show, Job Match tab opens. Not in CI yet. Run by hand before every release.
 
-Total including browser test: 41 tests (39 in CI + 2 browser).
+Total including browser test: 44 tests (42 in CI + 2 browser).
 
 ## Manual and exploratory tests
 
@@ -32,6 +32,16 @@ Total including browser test: 41 tests (39 in CI + 2 browser).
 | Generated cover letters | may claim skills not in the CV: always read before sending |
 | Streamlit screens and Swagger `/docs` | quick exploratory check after UI or API changes |
 | Live job search on Remotive | needs real network; see Known gaps below |
+
+## AI-assisted test design
+
+I asked Claude to write Gherkin scenarios for the user story *"As a user I save job applications and only I can see them."* It suggested 7. I checked each one against the code and the requirement:
+
+- **Kept 3** (now in `tests/bdd/`): saving without login is refused (401); a new user gets an empty list; the saved count only counts your own applications.
+- **Dropped 2 duplicates:** "a user sees their own" and "a user does not see another user's" were already tested.
+- **Dropped 2 that test features CareerForge does not have:** deleting another user's application (there is no delete route) and an admin who sees everything (there is no admin role).
+
+Lesson: AI is fast at test ideas, but a tester must check each idea against the real system.
 
 ## Release rule
 
@@ -53,7 +63,7 @@ All CI groups green = OK to release. Any group red = stop and fix first.
 ## How to run
 
 ```bash
-python -m pytest -q                 # all tests in CI (39 tests)
+python -m pytest -q                 # all tests (44, incl. browser)
 python -m pytest tests/bdd -v       # one group, with names
 python -m pytest e2e/ui_check.py    # browser test (needs Playwright once)
 ```

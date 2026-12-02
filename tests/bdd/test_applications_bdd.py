@@ -57,3 +57,32 @@ def does_see(response, company):
 @then("the answer is 401")
 def answer_is_401(response):
     assert response.status_code == 401
+
+@when(parsers.parse('someone saves an application to "{company}"'), target_fixture="response")
+def someone_saves(headers, company):
+    return client.post(
+        "/applications",
+        json={"company": company, "role": "Tester", "status": "applied"},
+        headers=headers,
+    )
+
+
+@when(parsers.parse('"{user}" saves an application to "{company}"'), target_fixture="response")
+def user_saves(user, company):
+    return client.post(
+        "/applications",
+        json={"company": company, "role": "Tester", "status": "applied"},
+        headers=login(user),
+    )
+
+
+@then("the list is empty")
+def list_is_empty(response):
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+@then(parsers.parse("their total is {count:d}"))
+def total_is(response, count):
+    assert response.status_code == 200
+    assert response.json()["total_applications"] == count    

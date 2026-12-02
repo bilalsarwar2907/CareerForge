@@ -33,7 +33,7 @@ You can use it in three ways:
 | Web page | Streamlit |
 | API | FastAPI + JWT login |
 | Claude Desktop | FastMCP |
-| Tests | pytest, 41 tests (Claude calls are faked, so tests cost nothing) |
+| Tests | pytest, 44 tests (Claude calls are faked, so tests cost nothing) |
 | Browser test | Playwright (2 tests, run on purpose) |
 | Run anywhere | Docker |
 | Auto tests on GitHub | GitHub Actions + JUnit test report |

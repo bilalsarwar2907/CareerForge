@@ -15,3 +15,19 @@ Feature: Applications are private
     Given no user is logged in
     When someone asks for applications
     Then the answer is 401
+
+  Scenario: Saving without login is refused
+    Given no user is logged in
+    When someone saves an application to "Netcompany"
+    Then the answer is 401
+
+  Scenario: A new user has no applications
+    Given user "anna" has saved an application to "Netcompany"
+    When "carl" asks for their applications
+    Then the list is empty
+
+  Scenario: The saved count only counts your own applications
+    Given user "anna" has saved an application to "Netcompany"
+    And user "anna" has saved an application to "Coop"
+    When "bo" saves an application to "Netcompany"
+    Then their total is 1
